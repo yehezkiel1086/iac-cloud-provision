@@ -1,0 +1,51 @@
+# OpenTofu / Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl.bak
+*.tfvars
+!*.tfvars.example
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Ansible & secrets
+.vault_pass
+vault*.yml
+!vault*.yml.example
+*.retry
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+npm-debug.log*
+
+# Go
+backend/bin/
+backend/tmp/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.out
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
