@@ -1,0 +1,17 @@
+---
+ufw_rules:
+  - port: "22"
+    proto: "tcp"
+    from_ip: "{{ jobboard_libvirt_host_ip }}"
+    rule: "allow"
+    comment: "SSH from libvirt host"
+  - port: "22"
+    proto: "tcp"
+    from_ip: "{{ jobboard_edge_ip }}"
+    rule: "allow"
+    comment: "SSH from edge VM"
+  - port: "8080"
+    proto: "tcp"
+    from_ip: "{{ jobboard_edge_ip }}"
+    rule: "allow"
+    comment: "Backend API from edge VM only"
