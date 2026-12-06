@@ -2,12 +2,17 @@
 - name: Common baseline
   ansible.builtin.import_playbook: common.yml
 
-- name: Configure data VM
-  hosts: data
+- name: Configure firewall on all VMs
+  hosts: all
   become: true
   roles:
     - role: ufw
       tags: [ufw]
+
+- name: Configure data VM
+  hosts: data
+  become: true
+  roles:
     - role: docker
       tags: [docker]
     - role: data_stack
@@ -17,8 +22,6 @@
   hosts: edge
   become: true
   roles:
-    - role: ufw
-      tags: [ufw]
     - role: nodejs
       tags: [nodejs]
     - role: frontend
