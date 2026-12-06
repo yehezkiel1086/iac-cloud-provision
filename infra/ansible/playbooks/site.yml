@@ -23,3 +23,5 @@
       tags: [nodejs]
     - role: frontend
       tags: [frontend]
+    - role: nginx
+      tags: [nginx]
