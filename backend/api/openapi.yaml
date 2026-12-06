@@ -1,0 +1,38 @@
+openapi: 3.0.3
+info:
+  title: Jobboard API
+  version: 0.1.0
+  description: REST API for the jobboard-devops portfolio application.
+servers:
+  - url: /api/v1
+paths:
+  /health:
+    get:
+      summary: Health check
+      description: Checks connectivity to PostgreSQL, Redis, and RabbitMQ.
+      responses:
+        "200":
+          description: All dependencies are healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthReport"
+        "503":
+          description: One or more dependencies are degraded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthReport"
+components:
+  schemas:
+    HealthReport:
+      type: object
+      required: [status, components]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        components:
+          type: object
+          additionalProperties:
+            type: string

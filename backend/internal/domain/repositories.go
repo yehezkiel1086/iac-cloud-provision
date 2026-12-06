@@ -1,0 +1,48 @@
+package domain
+
+import (
+	"context"
+
+	"github.com/google/uuid"
+)
+
+// UserRepository defines persistence operations for users.
+type UserRepository interface {
+	Create(ctx context.Context, user *User) error
+	GetByID(ctx context.Context, id uuid.UUID) (*User, error)
+	GetByEmail(ctx context.Context, email string) (*User, error)
+	ExistsAdmin(ctx context.Context) (bool, error)
+	List(ctx context.Context) ([]User, error)
+	UpdateActive(ctx context.Context, id uuid.UUID, active bool) error
+	Delete(ctx context.Context, id uuid.UUID) error
+}
+
+// JobFilter specifies query filters for listing jobs.
+type JobFilter struct {
+	PublishedOnly bool
+	Search        string
+	Location      string
+	Limit         int
+	Offset        int
+}
+
+// JobRepository defines persistence operations for job listings and attachments.
+type JobRepository interface {
+	Create(ctx context.Context, job *Job) error
+	GetByID(ctx context.Context, id uuid.UUID) (*Job, error)
+	List(ctx context.Context, filter JobFilter) ([]Job, error)
+	Update(ctx context.Context, job *Job) error
+	Delete(ctx context.Context, id uuid.UUID) error
+	AddAttachment(ctx context.Context, att *Attachment) error
+	ListAttachments(ctx context.Context, jobID uuid.UUID) ([]Attachment, error)
+	GetAttachmentByID(ctx context.Context, id uuid.UUID) (*Attachment, error)
+}
+
+// ApplicationRepository defines persistence operations for job applications.
+type ApplicationRepository interface {
+	Create(ctx context.Context, app *Application) error
+	GetByID(ctx context.Context, id uuid.UUID) (*Application, error)
+	ListByUser(ctx context.Context, userID uuid.UUID) ([]Application, error)
+	ListByJob(ctx context.Context, jobID uuid.UUID) ([]Application, error)
+	UpdateStatus(ctx context.Context, id uuid.UUID, status ApplicationStatus) error
+}

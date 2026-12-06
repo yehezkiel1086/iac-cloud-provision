@@ -1,0 +1,25 @@
+version: '3'
+
+dotenv: ['.env']
+
+tasks:
+  run:
+    desc: Run the API server locally
+    cmds:
+      - go run ./cmd/api -migrate
+
+  migrate-up:
+    desc: Apply database migrations
+    cmds:
+      - go run ./cmd/api -migrate -migrations-dir ./migrations
+
+  test:
+    desc: Run Go unit tests
+    cmds:
+      - go test -v -race ./...
+
+  lint:
+    desc: Run go vet and golangci-lint
+    cmds:
+      - go vet ./...
+      - golangci-lint run
