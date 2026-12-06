@@ -1,0 +1,8 @@
+---
+frontend_dir: "/opt/jobboard-frontend"
+frontend_owner: "ubuntu"
+frontend_app_name: "jobboard-web"
+frontend_port: 3000
+frontend_host: "127.0.0.1"
+frontend_api_base_url: "/api/v1"
+frontend_local_build_dir: "{{ playbook_dir }}/../../../frontend"

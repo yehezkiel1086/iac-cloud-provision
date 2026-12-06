@@ -1,0 +1,73 @@
+---
+- name: Ensure frontend directory exists
+  ansible.builtin.file:
+    path: "{{ frontend_dir }}"
+    state: directory
+    owner: "{{ frontend_owner }}"
+    group: "{{ frontend_owner }}"
+    mode: "0755"
+
+- name: Check if Next.js standalone build exists on controller
+  ansible.builtin.stat:
+    path: "{{ frontend_local_build_dir }}/.next/standalone/server.js"
+  delegate_to: localhost
+  become: false
+  register: frontend_standalone_stat
+
+- name: Synchronize Next.js standalone bundle
+  ansible.posix.synchronize:
+    src: "{{ frontend_local_build_dir }}/.next/standalone/"
+    dest: "{{ frontend_dir }}/"
+    delete: false
+  when: frontend_standalone_stat.stat.exists
+
+- name: Synchronize Next.js static assets
+  ansible.posix.synchronize:
+    src: "{{ frontend_local_build_dir }}/.next/static/"
+    dest: "{{ frontend_dir }}/.next/static/"
+    delete: false
+  when: frontend_standalone_stat.stat.exists
+
+- name: Synchronize Next.js public assets
+  ansible.posix.synchronize:
+    src: "{{ frontend_local_build_dir }}/public/"
+    dest: "{{ frontend_dir }}/public/"
+    delete: false
+  when: frontend_standalone_stat.stat.exists
+
+- name: Deploy placeholder server.js when standalone build is missing
+  ansible.builtin.copy:
+    src: placeholder-server.js
+    dest: "{{ frontend_dir }}/server.js"
+    owner: "{{ frontend_owner }}"
+    group: "{{ frontend_owner }}"
+    mode: "0644"
+  when: not frontend_standalone_stat.stat.exists
+
+- name: Render pm2 ecosystem.config.js
+  ansible.builtin.template:
+    src: ecosystem.config.js.j2
+    dest: "{{ frontend_dir }}/ecosystem.config.js"
+    owner: "{{ frontend_owner }}"
+    group: "{{ frontend_owner }}"
+    mode: "0644"
+
+- name: Start or reload frontend app with pm2
+  ansible.builtin.command:
+    cmd: pm2 startOrReload {{ frontend_dir }}/ecosystem.config.js --update-env
+  become: true
+  become_user: "{{ frontend_owner }}"
+  register: pm2_start_result
+  changed_when: "'Applying action' in pm2_start_result.stdout or 'Starting' in pm2_start_result.stdout"
+
+- name: Save pm2 process list
+  ansible.builtin.command:
+    cmd: pm2 save
+  become: true
+  become_user: "{{ frontend_owner }}"
+  changed_when: false
+
+- name: Enable pm2 systemd startup on boot
+  ansible.builtin.command:
+    cmd: pm2 startup systemd -u {{ frontend_owner }} --hp /home/{{ frontend_owner }}
+    creates: /etc/systemd/system/pm2-{{ frontend_owner }}.service
