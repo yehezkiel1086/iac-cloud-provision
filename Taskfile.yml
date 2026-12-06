@@ -24,13 +24,15 @@ tasks:
 
   ansible-ping:
     desc: Ping all Ansible hosts
+    dir: infra/ansible
     cmds:
-      - 'echo "TODO: implement ansible-ping"'
+      - ansible all -m ping
 
   deploy:
     desc: Run Ansible site playbook
+    dir: infra/ansible
     cmds:
-      - 'echo "TODO: implement deploy"'
+      - ansible-playbook playbooks/site.yml
 
   lint:
     desc: Run available linters

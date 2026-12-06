@@ -1,0 +1,13 @@
+---
+common_timezone: "UTC"
+common_packages:
+  - curl
+  - ca-certificates
+  - unzip
+  - htop
+  - fail2ban
+  - unattended-upgrades
+
+jobboard_edge_ip: "10.10.10.10"
+jobboard_data_ip: "10.10.10.11"
+jobboard_libvirt_host_ip: "10.10.10.1"

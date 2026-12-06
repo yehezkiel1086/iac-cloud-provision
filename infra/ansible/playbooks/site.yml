@@ -1,0 +1,13 @@
+---
+- name: Common baseline
+  ansible.builtin.import_playbook: common.yml
+
+- name: Configure data VM
+  hosts: data
+  become: true
+  roles: []
+
+- name: Configure edge VM
+  hosts: edge
+  become: true
+  roles: []

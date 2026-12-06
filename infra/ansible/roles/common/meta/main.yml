@@ -1,0 +1,7 @@
+---
+galaxy_info:
+  author: jobboard-devops
+  description: Common baseline configuration, packages, unattended-upgrades, and SSH hardening
+  license: MIT
+  min_ansible_version: "2.15"
+dependencies: []
