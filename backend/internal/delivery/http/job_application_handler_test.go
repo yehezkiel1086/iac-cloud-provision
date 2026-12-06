@@ -55,6 +55,9 @@ func (r *stubJobRepo) ListAttachments(_ context.Context, _ uuid.UUID) ([]domain.
 func (r *stubJobRepo) GetAttachmentByID(_ context.Context, _ uuid.UUID) (*domain.Attachment, error) {
 	return nil, domain.ErrNotFound
 }
+func (r *stubJobRepo) DeleteAttachment(_ context.Context, _ uuid.UUID) error {
+	return nil
+}
 
 type stubAppRepo struct {
 	apps map[uuid.UUID]domain.Application
@@ -128,6 +131,7 @@ func TestJobsAndApplicationsHandlers(t *testing.T) {
 		NewAuthHandler(usecase.NewAuthUsecase(newStubUserRepo(), infrastructure.NewBcryptHasher(), tokens, 15*time.Minute)),
 		NewJobHandler(jobUC),
 		NewApplicationHandler(appUC),
+		nil,
 	)
 
 	// 1. Public list jobs

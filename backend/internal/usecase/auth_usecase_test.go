@@ -55,6 +55,12 @@ func (r *authMemRepo) GetByEmail(_ context.Context, email string) (*domain.User,
 
 func (r *authMemRepo) ExistsAdmin(_ context.Context) (bool, error)   { return false, nil }
 func (r *authMemRepo) List(_ context.Context) ([]domain.User, error) { return nil, nil }
+func (r *authMemRepo) ListWithApplications(_ context.Context, _ domain.UserFilter) ([]domain.UserWithApplications, int, error) {
+	return nil, 0, nil
+}
+func (r *authMemRepo) GetByIDWithApplications(_ context.Context, _ uuid.UUID) (*domain.UserWithApplications, error) {
+	return nil, domain.ErrNotFound
+}
 func (r *authMemRepo) UpdateActive(_ context.Context, _ uuid.UUID, _ bool) error {
 	return nil
 }

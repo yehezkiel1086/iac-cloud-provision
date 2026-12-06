@@ -16,6 +16,7 @@ func NewRouter(
 	authHandler *AuthHandler,
 	jobHandler *JobHandler,
 	appHandler *ApplicationHandler,
+	adminHandler *AdminHandler,
 ) *gin.Engine {
 	r := gin.New()
 	r.Use(RequestID())
@@ -49,6 +50,29 @@ func NewRouter(
 			{
 				me.GET("/applications", appHandler.ListMine)
 				me.DELETE("/applications/:id", appHandler.Withdraw)
+			}
+		}
+
+		if adminHandler != nil {
+			v1.GET("/files/jobs/:attId", adminHandler.DownloadJobAttachment)
+
+			admin := v1.Group("/admin", AuthRequired(tokens), RequireRole(domain.RoleAdmin))
+			{
+				admin.GET("/jobs", adminHandler.ListJobs)
+				admin.POST("/jobs", adminHandler.CreateJob)
+				admin.PUT("/jobs/:id", adminHandler.UpdateJob)
+				admin.DELETE("/jobs/:id", adminHandler.DeleteJob)
+				admin.PATCH("/jobs/:id/publish", adminHandler.PublishJob)
+				admin.POST("/jobs/:id/attachments", adminHandler.UploadJobAttachment)
+				admin.DELETE("/jobs/:id/attachments/:attId", adminHandler.DeleteJobAttachment)
+
+				admin.GET("/users", adminHandler.ListUsers)
+				admin.GET("/users/:id", adminHandler.GetUser)
+				admin.PATCH("/users/:id/status", adminHandler.UpdateUserStatus)
+				admin.DELETE("/users/:id", adminHandler.DeleteUser)
+
+				admin.PATCH("/applications/:id/status", adminHandler.UpdateApplicationStatus)
+				admin.GET("/applications/:id/cv", adminHandler.DownloadApplicationCV)
 			}
 		}
 	}
