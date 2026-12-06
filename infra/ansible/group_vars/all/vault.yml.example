@@ -1,0 +1,16 @@
+---
+# Copy or encrypt into group_vars/all/vault.yml using:
+#   ansible-vault create infra/ansible/group_vars/all/vault.yml
+# Or with a git-ignored password file (.vault_pass):
+#   echo "your-vault-passphrase" > infra/ansible/.vault_pass
+#   ansible-vault encrypt infra/ansible/group_vars/all/vault.yml --vault-password-file infra/ansible/.vault_pass
+#
+# Never commit vault.yml unencrypted or .vault_pass!
+
+vault_db_password: "change-me-postgres-password"
+vault_redis_password: "change-me-redis-password"
+vault_rabbitmq_user: "jobboard"
+vault_rabbitmq_password: "change-me-rabbitmq-password"
+vault_jwt_secret: "change-me-jwt-secret-at-least-32-chars"
+vault_admin_seed_email: "admin@jobboard.local"
+vault_admin_seed_password: "change-me-admin-password"

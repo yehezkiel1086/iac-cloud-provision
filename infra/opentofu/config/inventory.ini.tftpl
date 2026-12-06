@@ -3,5 +3,10 @@
 ${vm.name} ansible_host=${vm.ip} ansible_user=${admin_user}
 
 %{ endfor ~}
+[jobboard:children]
+%{ for key, _ in vms ~}
+${key}
+%{ endfor ~}
+
 [all:vars]
 ansible_python_interpreter=/usr/bin/python3

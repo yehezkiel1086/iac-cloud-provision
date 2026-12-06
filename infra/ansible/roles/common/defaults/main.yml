@@ -1,0 +1,9 @@
+---
+common_timezone: "UTC"
+common_packages:
+  - curl
+  - ca-certificates
+  - unzip
+  - htop
+  - fail2ban
+  - unattended-upgrades
