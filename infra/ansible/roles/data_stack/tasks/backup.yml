@@ -1,0 +1,18 @@
+---
+- name: Ensure PostgreSQL backup directory exists
+  ansible.builtin.file:
+    path: "{{ data_stack_backup_dir }}"
+    state: directory
+    owner: "{{ data_stack_owner }}"
+    group: "{{ data_stack_owner }}"
+    mode: "0750"
+
+- name: Schedule daily PostgreSQL pg_dump cron job
+  ansible.builtin.cron:
+    name: "jobboard-postgres-backup"
+    minute: "0"
+    hour: "2"
+    user: "{{ data_stack_owner }}"
+    job: >-
+      docker exec jobboard-postgres-1 pg_dump -U {{ data_stack_db_user }} {{ data_stack_db_name }}
+      | gzip > {{ data_stack_backup_dir }}/jobboard-$(date +\%F).sql.gz

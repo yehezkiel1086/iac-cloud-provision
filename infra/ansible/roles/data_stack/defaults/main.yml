@@ -1,0 +1,10 @@
+---
+data_stack_dir: "/opt/jobboard"
+data_stack_owner: "ubuntu"
+data_stack_postgres_image: "postgres:16-alpine"
+data_stack_redis_image: "redis:7-alpine"
+data_stack_rabbitmq_image: "rabbitmq:3.13-management-alpine"
+data_stack_db_name: "jobboard"
+data_stack_db_user: "jobboard"
+data_stack_backup_enabled: false
+data_stack_backup_dir: "/opt/jobboard/backups"
