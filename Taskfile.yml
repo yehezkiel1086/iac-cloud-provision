@@ -2,24 +2,25 @@ version: '3'
 
 tasks:
   tofu-plan:
-    desc: Run OpenTofu plan
+    desc: Initialize OpenTofu and show execution plan
     cmds:
-      - 'echo "TODO: implement tofu-plan"'
+      - tofu -chdir=infra/opentofu init -input=false
+      - tofu -chdir=infra/opentofu plan
 
   tofu-apply:
     desc: Apply OpenTofu configuration
     cmds:
-      - 'echo "TODO: implement tofu-apply"'
+      - tofu -chdir=infra/opentofu apply
 
   tofu-destroy:
     desc: Destroy OpenTofu-managed infrastructure
     cmds:
-      - 'echo "TODO: implement tofu-destroy"'
+      - tofu -chdir=infra/opentofu destroy
 
   inventory:
     desc: Generate Ansible inventory from OpenTofu outputs
     cmds:
-      - 'echo "TODO: implement inventory"'
+      - tofu -chdir=infra/opentofu output -raw ansible_inventory > infra/ansible/inventory/hosts.ini
 
   ansible-ping:
     desc: Ping all Ansible hosts

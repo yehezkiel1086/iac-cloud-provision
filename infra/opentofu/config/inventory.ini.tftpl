@@ -1,0 +1,7 @@
+%{ for key, vm in vms ~}
+[${key}]
+${vm.name} ansible_host=${vm.ip} ansible_user=${admin_user}
+
+%{ endfor ~}
+[all:vars]
+ansible_python_interpreter=/usr/bin/python3
