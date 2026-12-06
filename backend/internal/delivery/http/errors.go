@@ -26,6 +26,10 @@ func RespondError(c *gin.Context, err error) {
 		c.JSON(http.StatusNotFound, errorResponse{Error: err.Error()})
 	case errors.Is(err, domain.ErrEmailTaken), errors.Is(err, domain.ErrConflict):
 		c.JSON(http.StatusConflict, errorResponse{Error: err.Error()})
+	case errors.Is(err, domain.ErrFileTooLarge):
+		c.JSON(http.StatusRequestEntityTooLarge, errorResponse{Error: err.Error()})
+	case errors.Is(err, domain.ErrUnsupportedMediaType):
+		c.JSON(http.StatusUnsupportedMediaType, errorResponse{Error: err.Error()})
 	default:
 		c.JSON(http.StatusInternalServerError, errorResponse{Error: "internal server error"})
 	}

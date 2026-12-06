@@ -14,6 +14,8 @@ func NewRouter(
 	tokens domain.TokenService,
 	healthHandler *HealthHandler,
 	authHandler *AuthHandler,
+	jobHandler *JobHandler,
+	appHandler *ApplicationHandler,
 ) *gin.Engine {
 	r := gin.New()
 	r.Use(RequestID())
@@ -29,6 +31,25 @@ func NewRouter(
 			auth.POST("/register", authHandler.Register)
 			auth.POST("/login", authHandler.Login)
 			auth.GET("/me", AuthRequired(tokens), authHandler.Me)
+		}
+
+		if jobHandler != nil {
+			jobs := v1.Group("/jobs")
+			{
+				jobs.GET("", jobHandler.List)
+				jobs.GET("/:id", jobHandler.Get)
+				if appHandler != nil {
+					jobs.POST("/:id/apply", AuthRequired(tokens), RequireRole(domain.RoleUser), appHandler.Apply)
+				}
+			}
+		}
+
+		if appHandler != nil {
+			me := v1.Group("/me", AuthRequired(tokens))
+			{
+				me.GET("/applications", appHandler.ListMine)
+				me.DELETE("/applications/:id", appHandler.Withdraw)
+			}
 		}
 	}
 

@@ -72,3 +72,11 @@ type Application struct {
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 }
+
+// ApplicationWithJob includes summary details of the associated job listing.
+type ApplicationWithJob struct {
+	Application
+	JobTitle    string
+	JobCompany  string
+	JobLocation string
+}
