@@ -7,6 +7,25 @@
     group: "{{ data_stack_owner }}"
     mode: "0755"
 
+- name: Check if backend image tarball exists on controller
+  ansible.builtin.stat:
+    path: "{{ backend_image_tarball }}"
+  delegate_to: localhost
+  become: false
+  register: backend_tarball_stat
+
+- name: Copy backend image tarball to data VM
+  ansible.builtin.copy:
+    src: "{{ backend_image_tarball }}"
+    dest: /tmp/jobboard-backend.tar.gz
+    mode: "0644"
+  when: backend_tarball_stat.stat.exists
+
+- name: Load backend container image into Docker
+  community.docker.docker_image_load:
+    path: /tmp/jobboard-backend.tar.gz
+  when: backend_tarball_stat.stat.exists
+
 - name: Render data stack .env file
   ansible.builtin.template:
     src: env.j2

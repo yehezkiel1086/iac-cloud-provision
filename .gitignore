@@ -16,6 +16,7 @@ override.tf.json
 vault*.yml
 !vault*.yml.example
 *.retry
+infra/ansible/.artifacts/
 
 # Environment files
 .env
