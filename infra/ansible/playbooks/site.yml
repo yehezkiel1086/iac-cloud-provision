@@ -5,7 +5,9 @@
 - name: Configure data VM
   hosts: data
   become: true
-  roles: []
+  roles:
+    - role: docker
+      tags: [docker]
 
 - name: Configure edge VM
   hosts: edge

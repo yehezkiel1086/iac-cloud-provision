@@ -1,0 +1,7 @@
+---
+galaxy_info:
+  author: jobboard-devops
+  description: Install Docker Engine, Compose v2, and Python Docker SDK from official repo
+  license: MIT
+  min_ansible_version: "2.15"
+dependencies: []
