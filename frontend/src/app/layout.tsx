@@ -21,7 +21,9 @@ export const metadata: Metadata = {
   description: "Full-stack job listing platform provisioned with OpenTofu and Ansible.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"

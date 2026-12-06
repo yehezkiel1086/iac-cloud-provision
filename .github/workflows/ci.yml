@@ -35,7 +35,7 @@ jobs:
         run: ansible-galaxy collection install -r infra/ansible/requirements.yml
       - name: Lint YAML and Ansible
         run: |
-          yamllint -s infra/ansible .pre-commit-config.yaml Taskfile.yml
+          yamllint -s -c infra/ansible/.yamllint infra/ansible .pre-commit-config.yaml Taskfile.yml
           ansible-lint infra/ansible/playbooks/site.yml
 
   backend:
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Lint, typecheck, test, and build

@@ -1,3 +1,4 @@
+---
 version: '3'
 
 tasks:
@@ -93,7 +94,7 @@ tasks:
       - |
         if command -v yamllint >/dev/null 2>&1; then
           echo "Running yamllint..."
-          yamllint -s infra/ansible .pre-commit-config.yaml Taskfile.yml
+          yamllint -s -c infra/ansible/.yamllint infra/ansible .pre-commit-config.yaml Taskfile.yml
         else
           echo "yamllint not found, skipping"
         fi
