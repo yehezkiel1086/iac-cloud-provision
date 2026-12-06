@@ -1,0 +1,38 @@
+user www-data;
+worker_processes auto;
+pid /run/nginx.pid;
+include /etc/nginx/modules-enabled/*.conf;
+
+events {
+    worker_connections 768;
+}
+
+http {
+    sendfile on;
+    tcp_nopush on;
+    types_hash_max_size 2048;
+    server_tokens off;
+
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
+    log_format json_combined escape=json
+        '{"time":"$time_iso8601","remote_addr":"$remote_addr",'
+        '"method":"$request_method","uri":"$request_uri",'
+        '"status":$status,"bytes":$body_bytes_sent,'
+        '"request_time":$request_time,"upstream_addr":"$upstream_addr"}';
+
+    access_log /var/log/nginx/access.log json_combined;
+    error_log /var/log/nginx/error.log;
+
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 5;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml;
+
+    limit_req_zone $binary_remote_addr zone=auth_limit:10m rate={{ nginx_auth_rate_limit }};
+
+    include /etc/nginx/conf.d/*.conf;
+    include /etc/nginx/sites-enabled/*;
+}

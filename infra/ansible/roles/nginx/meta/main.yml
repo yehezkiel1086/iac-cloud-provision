@@ -1,0 +1,7 @@
+---
+galaxy_info:
+  author: jobboard-devops
+  description: Configure nginx reverse proxy for Next.js frontend and Go backend
+  license: MIT
+  min_ansible_version: "2.15"
+dependencies: []

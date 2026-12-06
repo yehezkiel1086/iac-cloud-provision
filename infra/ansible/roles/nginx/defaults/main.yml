@@ -1,0 +1,9 @@
+---
+nginx_server_name: "_"
+nginx_frontend_upstream: "127.0.0.1:3000"
+nginx_backend_host: "{{ hostvars[groups['data'][0]]['ansible_host'] | default(jobboard_data_ip | default('10.10.10.11')) }}"
+nginx_backend_port: 8080
+nginx_client_max_body_size: "10m"
+nginx_auth_rate_limit: "5r/s"
+nginx_auth_rate_burst: 10
+nginx_tls_enabled: false
