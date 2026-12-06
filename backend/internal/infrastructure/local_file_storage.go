@@ -19,6 +19,9 @@ var allowedExtensions = map[string]bool{
 	".pdf":  true,
 	".doc":  true,
 	".docx": true,
+	".png":  true,
+	".jpg":  true,
+	".jpeg": true,
 }
 
 var allowedSniffedMIMEs = map[string]bool{
@@ -27,6 +30,8 @@ var allowedSniffedMIMEs = map[string]bool{
 	"application/vnd.openxmlformats-officedocument.wordprocessingml.document": true,
 	"application/zip":          true, // .docx is a ZIP archive
 	"application/octet-stream": true, // legacy .doc CFBF binary
+	"image/png":                true,
+	"image/jpeg":               true,
 }
 
 // LocalFileStorage stores uploaded files safely on local disk.

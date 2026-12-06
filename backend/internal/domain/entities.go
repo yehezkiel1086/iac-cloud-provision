@@ -80,3 +80,20 @@ type ApplicationWithJob struct {
 	JobCompany  string
 	JobLocation string
 }
+
+// UserApplicationSummary summarizes an application owned by a user for admin views.
+type UserApplicationSummary struct {
+	ApplicationID uuid.UUID
+	JobID         uuid.UUID
+	JobTitle      string
+	JobCompany    string
+	Status        ApplicationStatus
+	CVStoredName  string
+	CreatedAt     time.Time
+}
+
+// UserWithApplications pairs a user with all of their job applications.
+type UserWithApplications struct {
+	User
+	Applications []UserApplicationSummary
+}

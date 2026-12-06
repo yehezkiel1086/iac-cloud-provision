@@ -213,6 +213,200 @@ paths:
           description: Application not found
         "409":
           description: Application is no longer pending
+  /files/jobs/{attId}:
+    get:
+      summary: Download job attachment (public if published, admin-only otherwise)
+      parameters:
+        - in: path
+          name: attId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Attachment file stream
+        "403":
+          description: Forbidden for unpublished jobs
+        "404":
+          description: Attachment not found
+  /admin/jobs:
+    get:
+      summary: List all jobs (admin)
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Paginated jobs
+    post:
+      summary: Create a job (admin)
+      security:
+        - BearerAuth: []
+      responses:
+        "201":
+          description: Job created
+  /admin/jobs/{id}:
+    put:
+      summary: Update a job (admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Job updated
+    delete:
+      summary: Delete a job (admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Job deleted
+  /admin/jobs/{id}/publish:
+    patch:
+      summary: Publish or unpublish a job (admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Job updated
+  /admin/jobs/{id}/attachments:
+    post:
+      summary: Upload job attachment (admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "201":
+          description: Attachment uploaded
+  /admin/jobs/{id}/attachments/{attId}:
+    delete:
+      summary: Delete job attachment (admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          name: attId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Attachment deleted
+  /admin/users:
+    get:
+      summary: List users with their applications (admin)
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Paginated users with applications
+  /admin/users/{id}:
+    get:
+      summary: Get user detail with applications (admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: User detail
+    delete:
+      summary: Delete user (admin, self-delete forbidden)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: User deleted
+  /admin/users/{id}/status:
+    patch:
+      summary: Activate or deactivate user (admin, self-deactivate forbidden)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: User status updated
+  /admin/applications/{id}/status:
+    patch:
+      summary: Update application status (admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Application status updated
+  /admin/applications/{id}/cv:
+    get:
+      summary: Download applicant CV (admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: CV file stream
 components:
   securitySchemes:
     BearerAuth:

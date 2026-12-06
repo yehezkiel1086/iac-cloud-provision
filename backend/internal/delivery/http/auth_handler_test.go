@@ -63,6 +63,12 @@ func (r *stubUserRepo) GetByEmail(_ context.Context, email string) (*domain.User
 
 func (r *stubUserRepo) ExistsAdmin(_ context.Context) (bool, error)   { return false, nil }
 func (r *stubUserRepo) List(_ context.Context) ([]domain.User, error) { return nil, nil }
+func (r *stubUserRepo) ListWithApplications(_ context.Context, _ domain.UserFilter) ([]domain.UserWithApplications, int, error) {
+	return nil, 0, nil
+}
+func (r *stubUserRepo) GetByIDWithApplications(_ context.Context, _ uuid.UUID) (*domain.UserWithApplications, error) {
+	return nil, domain.ErrNotFound
+}
 func (r *stubUserRepo) UpdateActive(_ context.Context, _ uuid.UUID, _ bool) error {
 	return nil
 }
@@ -78,7 +84,7 @@ func setupTestRouter() (*gin.Engine, *stubUserRepo, *infrastructure.JWTService) 
 	healthHandler := NewHealthHandler(usecase.NewHealthUsecase())
 	authHandler := NewAuthHandler(usecase.NewAuthUsecase(repo, hasher, tokens, 15*time.Minute))
 
-	r := NewRouter(logger, tokens, healthHandler, authHandler, nil, nil)
+	r := NewRouter(logger, tokens, healthHandler, authHandler, nil, nil, nil)
 	r.GET("/api/v1/admin-test", AuthRequired(tokens), RequireRole(domain.RoleAdmin), func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"ok": true})
 	})

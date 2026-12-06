@@ -223,3 +223,15 @@ func (r *JobRepo) GetAttachmentByID(ctx context.Context, id uuid.UUID) (*domain.
 	}
 	return &a, nil
 }
+
+func (r *JobRepo) DeleteAttachment(ctx context.Context, id uuid.UUID) error {
+	const q = `DELETE FROM job_attachments WHERE id = $1`
+	tag, err := r.pool.Exec(ctx, q, id)
+	if err != nil {
+		return fmt.Errorf("delete attachment: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return domain.ErrNotFound
+	}
+	return nil
+}

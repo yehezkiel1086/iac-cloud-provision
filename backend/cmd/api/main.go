@@ -23,6 +23,7 @@ import (
 func main() {
 	runMigrate := flag.Bool("migrate", false, "run database migrations on startup")
 	migrationsDir := flag.String("migrations-dir", "./migrations", "path to SQL migrations directory")
+	runConsumer := flag.Bool("consumer", false, "run RabbitMQ event logger consumer")
 	flag.Parse()
 
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
@@ -72,7 +73,12 @@ func main() {
 	defer func() {
 		_ = redisCache.Close()
 	}()
-	eventPub := infrastructure.NewLoggingEventPublisher(logger)
+	eventPub := infrastructure.NewRabbitMQEventPublisher(cfg.RabbitMQURL, logger)
+	defer eventPub.Close()
+
+	if *runConsumer {
+		go eventPub.StartConsumer(ctx)
+	}
 
 	seedUC := usecase.NewSeedUsecase(userRepo, hasher)
 	if err := seedUC.SeedAdmin(ctx, cfg.AdminSeedEmail, cfg.AdminSeedPassword); err != nil {
@@ -99,7 +105,12 @@ func main() {
 	appUC := usecase.NewApplicationUsecase(appRepo, jobRepo, storage, eventPub, cfg.MaxUploadMB, logger)
 	appHandler := deliveryhttp.NewApplicationHandler(appUC)
 
-	router := deliveryhttp.NewRouter(logger, tokenSvc, healthHandler, authHandler, jobHandler, appHandler)
+	adminJobUC := usecase.NewAdminJobUsecase(jobRepo, redisCache, storage, eventPub, cfg.MaxUploadMB, logger)
+	adminUserUC := usecase.NewAdminUserUsecase(userRepo, eventPub, logger)
+	adminAppUC := usecase.NewAdminApplicationUsecase(appRepo, storage, eventPub, logger)
+	adminHandler := deliveryhttp.NewAdminHandler(adminJobUC, adminUserUC, adminAppUC, tokenSvc)
+
+	router := deliveryhttp.NewRouter(logger, tokenSvc, healthHandler, authHandler, jobHandler, appHandler, adminHandler)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.HTTPPort,

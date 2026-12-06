@@ -6,6 +6,14 @@ import (
 	"github.com/google/uuid"
 )
 
+// UserFilter specifies query filters and pagination for listing users.
+type UserFilter struct {
+	Query    string
+	Role     string
+	Page     int
+	PageSize int
+}
+
 // UserRepository defines persistence operations for users.
 type UserRepository interface {
 	Create(ctx context.Context, user *User) error
@@ -13,6 +21,8 @@ type UserRepository interface {
 	GetByEmail(ctx context.Context, email string) (*User, error)
 	ExistsAdmin(ctx context.Context) (bool, error)
 	List(ctx context.Context) ([]User, error)
+	ListWithApplications(ctx context.Context, filter UserFilter) ([]UserWithApplications, int, error)
+	GetByIDWithApplications(ctx context.Context, id uuid.UUID) (*UserWithApplications, error)
 	UpdateActive(ctx context.Context, id uuid.UUID, active bool) error
 	Delete(ctx context.Context, id uuid.UUID) error
 }
@@ -37,6 +47,7 @@ type JobRepository interface {
 	AddAttachment(ctx context.Context, att *Attachment) error
 	ListAttachments(ctx context.Context, jobID uuid.UUID) ([]Attachment, error)
 	GetAttachmentByID(ctx context.Context, id uuid.UUID) (*Attachment, error)
+	DeleteAttachment(ctx context.Context, id uuid.UUID) error
 }
 
 // ApplicationRepository defines persistence operations for job applications.

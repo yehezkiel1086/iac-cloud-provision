@@ -41,6 +41,14 @@ func (m *memUserRepo) List(_ context.Context) ([]domain.User, error) {
 	return m.users, nil
 }
 
+func (m *memUserRepo) ListWithApplications(_ context.Context, _ domain.UserFilter) ([]domain.UserWithApplications, int, error) {
+	return nil, 0, nil
+}
+
+func (m *memUserRepo) GetByIDWithApplications(_ context.Context, _ uuid.UUID) (*domain.UserWithApplications, error) {
+	return nil, domain.ErrNotFound
+}
+
 func (m *memUserRepo) UpdateActive(_ context.Context, _ uuid.UUID, _ bool) error {
 	return nil
 }

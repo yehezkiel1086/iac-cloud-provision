@@ -72,8 +72,20 @@ func (r *memJobRepo) ListAttachments(_ context.Context, jobID uuid.UUID) ([]doma
 	return r.attachments[jobID], nil
 }
 
-func (r *memJobRepo) GetAttachmentByID(_ context.Context, _ uuid.UUID) (*domain.Attachment, error) {
+func (r *memJobRepo) GetAttachmentByID(_ context.Context, id uuid.UUID) (*domain.Attachment, error) {
+	for _, list := range r.attachments {
+		for _, a := range list {
+			if a.ID == id {
+				cp := a
+				return &cp, nil
+			}
+		}
+	}
 	return nil, domain.ErrNotFound
+}
+
+func (r *memJobRepo) DeleteAttachment(_ context.Context, _ uuid.UUID) error {
+	return nil
 }
 
 type memCache struct {
@@ -109,6 +121,15 @@ func (c *memCache) Delete(_ context.Context, keys ...string) error {
 		delete(c.store, k)
 	}
 	return nil
+}
+
+func (c *memCache) DeleteByPrefix(_ context.Context, prefix string) error {
+	for k := range c.store {
+		if len(k) >= len(prefix) && k[:len(prefix)] == prefix {
+			delete(c.store, k)
+		}
+	}
+	return c.failErr
 }
 
 func (c *memCache) Ping(_ context.Context) error { return c.failErr }
