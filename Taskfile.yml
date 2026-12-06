@@ -1,0 +1,78 @@
+version: '3'
+
+tasks:
+  tofu-plan:
+    desc: Run OpenTofu plan
+    cmds:
+      - 'echo "TODO: implement tofu-plan"'
+
+  tofu-apply:
+    desc: Apply OpenTofu configuration
+    cmds:
+      - 'echo "TODO: implement tofu-apply"'
+
+  tofu-destroy:
+    desc: Destroy OpenTofu-managed infrastructure
+    cmds:
+      - 'echo "TODO: implement tofu-destroy"'
+
+  inventory:
+    desc: Generate Ansible inventory from OpenTofu outputs
+    cmds:
+      - 'echo "TODO: implement inventory"'
+
+  ansible-ping:
+    desc: Ping all Ansible hosts
+    cmds:
+      - 'echo "TODO: implement ansible-ping"'
+
+  deploy:
+    desc: Run Ansible site playbook
+    cmds:
+      - 'echo "TODO: implement deploy"'
+
+  lint:
+    desc: Run available linters
+    cmds:
+      - |
+        if command -v tofu >/dev/null 2>&1; then
+          echo "Running tofu fmt -check -recursive..."
+          tofu fmt -check -recursive infra/opentofu
+        else
+          echo "tofu not found, skipping"
+        fi
+      - |
+        if command -v yamllint >/dev/null 2>&1; then
+          echo "Running yamllint..."
+          yamllint -s infra/ansible .pre-commit-config.yaml Taskfile.yml
+        else
+          echo "yamllint not found, skipping"
+        fi
+      - |
+        if command -v ansible-lint >/dev/null 2>&1; then
+          echo "Running ansible-lint..."
+          if [ -f infra/ansible/playbooks/site.yml ]; then
+            ansible-lint infra/ansible/playbooks/site.yml
+          else
+            echo "No site.yml yet, skipping ansible-lint"
+          fi
+        else
+          echo "ansible-lint not found, skipping"
+        fi
+      - |
+        if command -v gitleaks >/dev/null 2>&1; then
+          echo "Running gitleaks..."
+          gitleaks detect --no-banner --source .
+        else
+          echo "gitleaks not found, skipping"
+        fi
+
+  test:
+    desc: Run tests
+    cmds:
+      - 'echo "TODO: implement test"'
+
+  smoke:
+    desc: Run smoke tests
+    cmds:
+      - 'echo "TODO: implement smoke"'
