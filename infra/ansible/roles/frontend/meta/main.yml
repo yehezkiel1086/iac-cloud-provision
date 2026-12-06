@@ -1,0 +1,7 @@
+---
+galaxy_info:
+  author: jobboard-devops
+  description: Deploy Next.js standalone bundle (or placeholder) under pm2
+  license: MIT
+  min_ansible_version: "2.15"
+dependencies: []

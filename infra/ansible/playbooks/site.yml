@@ -19,3 +19,7 @@
   roles:
     - role: ufw
       tags: [ufw]
+    - role: nodejs
+      tags: [nodejs]
+    - role: frontend
+      tags: [frontend]

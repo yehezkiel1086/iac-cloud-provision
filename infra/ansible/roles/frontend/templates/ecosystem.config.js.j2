@@ -1,0 +1,17 @@
+module.exports = {
+  apps: [
+    {
+      name: "{{ frontend_app_name }}",
+      script: "server.js",
+      cwd: "{{ frontend_dir }}",
+      exec_mode: "fork",
+      instances: 1,
+      env: {
+        NODE_ENV: "production",
+        PORT: {{ frontend_port }},
+        HOSTNAME: "{{ frontend_host }}",
+        NEXT_PUBLIC_API_BASE_URL: "{{ frontend_api_base_url }}",
+      },
+    },
+  ],
+};

@@ -1,0 +1,3 @@
+---
+nodejs_major_version: "20"
+nodejs_pm2_version: "5.4.3"
