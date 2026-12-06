@@ -32,8 +32,8 @@
     state: present
     validate: "sshd -t -f %s"
   loop:
-    - { key: "PermitRootLogin", value: "no" }
-    - { key: "PasswordAuthentication", value: "no" }
+    - {key: "PermitRootLogin", value: "no"}
+    - {key: "PasswordAuthentication", value: "no"}
   notify: Restart ssh
 
 - name: Ensure qemu-guest-agent is enabled and running

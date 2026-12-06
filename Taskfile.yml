@@ -1,6 +1,24 @@
+---
 version: '3'
 
 tasks:
+  up:
+    desc: Provision VMs, build artifacts, deploy stack, and run smoke tests
+    cmds:
+      - task: tofu-apply
+      - task: inventory
+      - task: ansible-ping
+      - task: backend-image
+      - task: frontend-build
+      - task: deploy
+      - task: smoke
+
+  down:
+    desc: Destroy all OpenTofu-managed infrastructure
+    prompt: Destroy all OpenTofu-managed VMs and network? This cannot be undone.
+    cmds:
+      - task: tofu-destroy
+
   tofu-plan:
     desc: Initialize OpenTofu and show execution plan
     cmds:
@@ -10,7 +28,7 @@ tasks:
   tofu-apply:
     desc: Apply OpenTofu configuration
     cmds:
-      - tofu -chdir=infra/opentofu apply
+      - tofu -chdir=infra/opentofu apply -auto-approve
 
   tofu-destroy:
     desc: Destroy OpenTofu-managed infrastructure
@@ -34,6 +52,18 @@ tasks:
     cmds:
       - ansible-playbook playbooks/site.yml
 
+  redeploy-backend:
+    desc: Rebuild backend image and redeploy data_stack
+    cmds:
+      - task: backend-image
+      - cd infra/ansible && ansible-playbook playbooks/site.yml --tags data_stack
+
+  redeploy-frontend:
+    desc: Rebuild frontend bundle and redeploy to edge
+    cmds:
+      - task: frontend-build
+      - cd infra/ansible && ansible-playbook playbooks/site.yml --tags frontend
+
   frontend-build:
     desc: Build Next.js standalone frontend bundle
     dir: frontend
@@ -52,7 +82,7 @@ tasks:
         echo "Built and exported jobboard-backend:${TAG} -> infra/ansible/.artifacts/jobboard-backend.tar.gz"
 
   lint:
-    desc: Run available linters
+    desc: Run all available linters (OpenTofu, YAML, Ansible, Go, Frontend, gitleaks)
     cmds:
       - |
         if command -v tofu >/dev/null 2>&1; then
@@ -64,20 +94,26 @@ tasks:
       - |
         if command -v yamllint >/dev/null 2>&1; then
           echo "Running yamllint..."
-          yamllint -s infra/ansible .pre-commit-config.yaml Taskfile.yml
+          yamllint -s -c infra/ansible/.yamllint infra/ansible .pre-commit-config.yaml Taskfile.yml
         else
           echo "yamllint not found, skipping"
         fi
       - |
         if command -v ansible-lint >/dev/null 2>&1; then
           echo "Running ansible-lint..."
-          if [ -f infra/ansible/playbooks/site.yml ]; then
-            ansible-lint infra/ansible/playbooks/site.yml
-          else
-            echo "No site.yml yet, skipping ansible-lint"
-          fi
+          ansible-lint infra/ansible/playbooks/site.yml
         else
           echo "ansible-lint not found, skipping"
+        fi
+      - |
+        if command -v go >/dev/null 2>&1 && [ -f backend/go.mod ]; then
+          echo "Running go vet..."
+          (cd backend && go vet ./...)
+        fi
+      - |
+        if command -v npm >/dev/null 2>&1 && [ -d frontend/node_modules ]; then
+          echo "Running frontend lint..."
+          (cd frontend && npm run lint)
         fi
       - |
         if command -v gitleaks >/dev/null 2>&1; then
@@ -88,11 +124,16 @@ tasks:
         fi
 
   test:
-    desc: Run tests
+    desc: Run backend and frontend test suites
     cmds:
-      - 'echo "TODO: implement test"'
+      - |
+        echo "Running backend tests..."
+        (cd backend && go test ./...)
+      - |
+        echo "Running frontend typecheck and unit tests..."
+        (cd frontend && npm run typecheck && npm run test)
 
   smoke:
-    desc: Run smoke tests
+    desc: Run end-to-end HTTP smoke tests
     cmds:
-      - 'echo "TODO: implement smoke"'
+      - bash scripts/smoke-test.sh
