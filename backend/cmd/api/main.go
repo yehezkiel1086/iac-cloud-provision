@@ -1,0 +1,99 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/gin-gonic/gin"
+
+	"github.com/yehezkiel1086/jobboard/backend/internal/config"
+	deliveryhttp "github.com/yehezkiel1086/jobboard/backend/internal/delivery/http"
+	"github.com/yehezkiel1086/jobboard/backend/internal/infrastructure"
+	"github.com/yehezkiel1086/jobboard/backend/internal/repository/postgres"
+	"github.com/yehezkiel1086/jobboard/backend/internal/usecase"
+)
+
+func main() {
+	runMigrate := flag.Bool("migrate", false, "run database migrations on startup")
+	migrationsDir := flag.String("migrations-dir", "./migrations", "path to SQL migrations directory")
+	flag.Parse()
+
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
+
+	cfg, err := config.Load()
+	if err != nil {
+		logger.Error("failed to load configuration", slog.Any("error", err))
+		os.Exit(1)
+	}
+
+	if cfg.AppEnv == "production" {
+		gin.SetMode(gin.ReleaseMode)
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	pool, err := postgres.NewPool(ctx, cfg.DatabaseURL)
+	if err != nil {
+		logger.Error("failed to connect to postgres", slog.Any("error", err))
+		os.Exit(1)
+	}
+	defer pool.Close()
+
+	if *runMigrate {
+		if err := postgres.RunMigrations(cfg.DatabaseURL, *migrationsDir); err != nil {
+			logger.Error("failed to run migrations", slog.Any("error", err))
+			os.Exit(1)
+		}
+		logger.Info("database migrations applied")
+	}
+
+	userRepo := postgres.NewUserRepo(pool)
+	hasher := infrastructure.NewBcryptHasher()
+	seedUC := usecase.NewSeedUsecase(userRepo, hasher)
+	if err := seedUC.SeedAdmin(ctx, cfg.AdminSeedEmail, cfg.AdminSeedPassword); err != nil {
+		logger.Error("failed to seed admin user", slog.Any("error", err))
+		os.Exit(1)
+	}
+
+	pgPinger := postgres.NewPinger(pool)
+	redisPinger := infrastructure.NewRedisPinger(cfg.RedisAddr, cfg.RedisPassword)
+	defer func() {
+		_ = redisPinger.Close()
+	}()
+	rabbitPinger := infrastructure.NewRabbitMQPinger(cfg.RabbitMQURL)
+
+	healthUC := usecase.NewHealthUsecase(pgPinger, redisPinger, rabbitPinger)
+	healthHandler := deliveryhttp.NewHealthHandler(healthUC)
+	router := deliveryhttp.NewRouter(logger, healthHandler)
+
+	srv := &http.Server{
+		Addr:              ":" + cfg.HTTPPort,
+		Handler:           router,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	go func() {
+		logger.Info("starting HTTP server", slog.String("port", cfg.HTTPPort), slog.String("env", cfg.AppEnv))
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			logger.Error("HTTP server error", slog.Any("error", err))
+			os.Exit(1)
+		}
+	}()
+
+	<-ctx.Done()
+	logger.Info("shutting down HTTP server")
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		logger.Error("graceful shutdown failed", slog.Any("error", err))
+	}
+}
