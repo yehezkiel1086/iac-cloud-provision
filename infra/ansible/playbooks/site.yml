@@ -10,6 +10,8 @@
       tags: [ufw]
     - role: docker
       tags: [docker]
+    - role: data_stack
+      tags: [data_stack]
 
 - name: Configure edge VM
   hosts: edge
