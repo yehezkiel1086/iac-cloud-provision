@@ -41,6 +41,16 @@ tasks:
       - npm ci
       - npm run build
 
+  backend-image:
+    desc: Build backend container image and export tarball for Ansible
+    cmds:
+      - |
+        TAG=$(git rev-parse --short HEAD)
+        docker build -t "jobboard-backend:${TAG}" -t "jobboard-backend:latest" ./backend
+        mkdir -p infra/ansible/.artifacts
+        docker save "jobboard-backend:${TAG}" | gzip > infra/ansible/.artifacts/jobboard-backend.tar.gz
+        echo "Built and exported jobboard-backend:${TAG} -> infra/ansible/.artifacts/jobboard-backend.tar.gz"
+
   lint:
     desc: Run available linters
     cmds:
