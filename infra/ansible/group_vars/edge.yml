@@ -1,0 +1,14 @@
+---
+ufw_rules:
+  - port: "22"
+    proto: "tcp"
+    rule: "limit"
+    comment: "SSH rate-limited from anywhere"
+  - port: "80"
+    proto: "tcp"
+    rule: "allow"
+    comment: "HTTP from anywhere"
+  - port: "443"
+    proto: "tcp"
+    rule: "allow"
+    comment: "HTTPS from anywhere"

@@ -5,9 +5,13 @@
 - name: Configure data VM
   hosts: data
   become: true
-  roles: []
+  roles:
+    - role: ufw
+      tags: [ufw]
 
 - name: Configure edge VM
   hosts: edge
   become: true
-  roles: []
+  roles:
+    - role: ufw
+      tags: [ufw]
