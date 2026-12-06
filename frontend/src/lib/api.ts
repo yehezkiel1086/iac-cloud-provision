@@ -3,6 +3,8 @@ import type { ApiErrorPayload } from "@/types/api";
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1";
 
+const BFF_PROXY_BASE_URL = "/app-session/proxy";
+
 export class ApiError extends Error {
   readonly status: number;
 
@@ -124,6 +126,87 @@ export async function apiUpload<T>(
   options?: RequestOptions
 ): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    method: "POST",
+    headers: buildHeaders(options),
+    body: formData,
+  });
+  return handleResponse<T>(res, options?.onUnauthorized);
+}
+
+export async function bffGet<T>(
+  path: string,
+  options?: RequestOptions
+): Promise<T> {
+  const res = await fetch(`${BFF_PROXY_BASE_URL}${path}`, {
+    ...options,
+    method: "GET",
+    headers: buildHeaders(options),
+    cache: "no-store",
+  });
+  return handleResponse<T>(res, options?.onUnauthorized);
+}
+
+export async function bffPost<T, B = unknown>(
+  path: string,
+  body: B,
+  options?: RequestOptions
+): Promise<T> {
+  const res = await fetch(`${BFF_PROXY_BASE_URL}${path}`, {
+    ...options,
+    method: "POST",
+    headers: buildHeaders(options, "application/json"),
+    body: JSON.stringify(body),
+  });
+  return handleResponse<T>(res, options?.onUnauthorized);
+}
+
+export async function bffPut<T, B = unknown>(
+  path: string,
+  body: B,
+  options?: RequestOptions
+): Promise<T> {
+  const res = await fetch(`${BFF_PROXY_BASE_URL}${path}`, {
+    ...options,
+    method: "PUT",
+    headers: buildHeaders(options, "application/json"),
+    body: JSON.stringify(body),
+  });
+  return handleResponse<T>(res, options?.onUnauthorized);
+}
+
+export async function bffPatch<T, B = unknown>(
+  path: string,
+  body: B,
+  options?: RequestOptions
+): Promise<T> {
+  const res = await fetch(`${BFF_PROXY_BASE_URL}${path}`, {
+    ...options,
+    method: "PATCH",
+    headers: buildHeaders(options, "application/json"),
+    body: JSON.stringify(body),
+  });
+  return handleResponse<T>(res, options?.onUnauthorized);
+}
+
+export async function bffDelete<T = void>(
+  path: string,
+  options?: RequestOptions
+): Promise<T> {
+  const res = await fetch(`${BFF_PROXY_BASE_URL}${path}`, {
+    ...options,
+    method: "DELETE",
+    headers: buildHeaders(options),
+  });
+  return handleResponse<T>(res, options?.onUnauthorized);
+}
+
+export async function bffUpload<T>(
+  path: string,
+  formData: FormData,
+  options?: RequestOptions
+): Promise<T> {
+  const res = await fetch(`${BFF_PROXY_BASE_URL}${path}`, {
     ...options,
     method: "POST",
     headers: buildHeaders(options),
