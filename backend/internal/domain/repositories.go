@@ -17,20 +17,21 @@ type UserRepository interface {
 	Delete(ctx context.Context, id uuid.UUID) error
 }
 
-// JobFilter specifies query filters for listing jobs.
+// JobFilter specifies query filters and pagination for listing jobs.
 type JobFilter struct {
-	PublishedOnly bool
-	Search        string
-	Location      string
-	Limit         int
-	Offset        int
+	PublishedOnly  bool
+	Query          string
+	Location       string
+	EmploymentType string
+	Page           int
+	PageSize       int
 }
 
 // JobRepository defines persistence operations for job listings and attachments.
 type JobRepository interface {
 	Create(ctx context.Context, job *Job) error
 	GetByID(ctx context.Context, id uuid.UUID) (*Job, error)
-	List(ctx context.Context, filter JobFilter) ([]Job, error)
+	List(ctx context.Context, filter JobFilter) ([]Job, int, error)
 	Update(ctx context.Context, job *Job) error
 	Delete(ctx context.Context, id uuid.UUID) error
 	AddAttachment(ctx context.Context, att *Attachment) error
@@ -42,7 +43,8 @@ type JobRepository interface {
 type ApplicationRepository interface {
 	Create(ctx context.Context, app *Application) error
 	GetByID(ctx context.Context, id uuid.UUID) (*Application, error)
-	ListByUser(ctx context.Context, userID uuid.UUID) ([]Application, error)
+	ListByUser(ctx context.Context, userID uuid.UUID) ([]ApplicationWithJob, error)
 	ListByJob(ctx context.Context, jobID uuid.UUID) ([]Application, error)
 	UpdateStatus(ctx context.Context, id uuid.UUID, status ApplicationStatus) error
+	Delete(ctx context.Context, id uuid.UUID) error
 }

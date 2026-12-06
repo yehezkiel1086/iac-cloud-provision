@@ -56,8 +56,23 @@ func main() {
 	}
 
 	userRepo := postgres.NewUserRepo(pool)
+	jobRepo := postgres.NewJobRepo(pool)
+	appRepo := postgres.NewApplicationRepo(pool)
+
 	hasher := infrastructure.NewBcryptHasher()
 	tokenSvc := infrastructure.NewJWTService(cfg.JWTSecret, cfg.JWTTTL)
+
+	storage, err := infrastructure.NewLocalFileStorage(cfg.UploadDir)
+	if err != nil {
+		logger.Error("failed to initialize file storage", slog.Any("error", err))
+		os.Exit(1)
+	}
+
+	redisCache := infrastructure.NewRedisCache(cfg.RedisAddr, cfg.RedisPassword)
+	defer func() {
+		_ = redisCache.Close()
+	}()
+	eventPub := infrastructure.NewLoggingEventPublisher(logger)
 
 	seedUC := usecase.NewSeedUsecase(userRepo, hasher)
 	if err := seedUC.SeedAdmin(ctx, cfg.AdminSeedEmail, cfg.AdminSeedPassword); err != nil {
@@ -78,7 +93,13 @@ func main() {
 	authUC := usecase.NewAuthUsecase(userRepo, hasher, tokenSvc, cfg.JWTTTL)
 	authHandler := deliveryhttp.NewAuthHandler(authUC)
 
-	router := deliveryhttp.NewRouter(logger, tokenSvc, healthHandler, authHandler)
+	jobUC := usecase.NewJobUsecase(jobRepo, redisCache, logger)
+	jobHandler := deliveryhttp.NewJobHandler(jobUC)
+
+	appUC := usecase.NewApplicationUsecase(appRepo, jobRepo, storage, eventPub, cfg.MaxUploadMB, logger)
+	appHandler := deliveryhttp.NewApplicationHandler(appUC)
+
+	router := deliveryhttp.NewRouter(logger, tokenSvc, healthHandler, authHandler, jobHandler, appHandler)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.HTTPPort,

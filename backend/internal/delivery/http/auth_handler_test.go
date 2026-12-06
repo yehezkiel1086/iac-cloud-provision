@@ -78,7 +78,7 @@ func setupTestRouter() (*gin.Engine, *stubUserRepo, *infrastructure.JWTService) 
 	healthHandler := NewHealthHandler(usecase.NewHealthUsecase())
 	authHandler := NewAuthHandler(usecase.NewAuthUsecase(repo, hasher, tokens, 15*time.Minute))
 
-	r := NewRouter(logger, tokens, healthHandler, authHandler)
+	r := NewRouter(logger, tokens, healthHandler, authHandler, nil, nil)
 	r.GET("/api/v1/admin-test", AuthRequired(tokens), RequireRole(domain.RoleAdmin), func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"ok": true})
 	})
