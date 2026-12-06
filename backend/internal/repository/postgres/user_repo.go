@@ -32,7 +32,7 @@ func (r *UserRepo) Create(ctx context.Context, user *domain.User) error {
 	if err != nil {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-			return fmt.Errorf("%w: email already registered", domain.ErrConflict)
+			return domain.ErrEmailTaken
 		}
 		return fmt.Errorf("insert user: %w", err)
 	}

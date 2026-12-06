@@ -57,6 +57,8 @@ func main() {
 
 	userRepo := postgres.NewUserRepo(pool)
 	hasher := infrastructure.NewBcryptHasher()
+	tokenSvc := infrastructure.NewJWTService(cfg.JWTSecret, cfg.JWTTTL)
+
 	seedUC := usecase.NewSeedUsecase(userRepo, hasher)
 	if err := seedUC.SeedAdmin(ctx, cfg.AdminSeedEmail, cfg.AdminSeedPassword); err != nil {
 		logger.Error("failed to seed admin user", slog.Any("error", err))
@@ -72,7 +74,11 @@ func main() {
 
 	healthUC := usecase.NewHealthUsecase(pgPinger, redisPinger, rabbitPinger)
 	healthHandler := deliveryhttp.NewHealthHandler(healthUC)
-	router := deliveryhttp.NewRouter(logger, healthHandler)
+
+	authUC := usecase.NewAuthUsecase(userRepo, hasher, tokenSvc, cfg.JWTTTL)
+	authHandler := deliveryhttp.NewAuthHandler(authUC)
+
+	router := deliveryhttp.NewRouter(logger, tokenSvc, healthHandler, authHandler)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.HTTPPort,
