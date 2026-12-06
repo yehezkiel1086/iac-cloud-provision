@@ -1,0 +1,7 @@
+---
+ufw_default_incoming: "deny"
+ufw_default_outgoing: "allow"
+ufw_logging: "low"
+ufw_rules: []
+ufw_manage_docker_user_chain: false
+ufw_docker_user_rules: []

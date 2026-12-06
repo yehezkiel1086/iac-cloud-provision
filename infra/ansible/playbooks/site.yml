@@ -6,10 +6,14 @@
   hosts: data
   become: true
   roles:
+    - role: ufw
+      tags: [ufw]
     - role: docker
       tags: [docker]
 
 - name: Configure edge VM
   hosts: edge
   become: true
-  roles: []
+  roles:
+    - role: ufw
+      tags: [ufw]

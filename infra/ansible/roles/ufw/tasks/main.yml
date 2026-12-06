@@ -1,0 +1,53 @@
+---
+- name: Install ufw package
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Set ufw default incoming policy
+  community.general.ufw:
+    direction: incoming
+    policy: "{{ ufw_default_incoming }}"
+
+- name: Set ufw default outgoing policy
+  community.general.ufw:
+    direction: outgoing
+    policy: "{{ ufw_default_outgoing }}"
+
+- name: Apply ufw rules
+  community.general.ufw:
+    rule: "{{ item.rule | default('allow') }}"
+    port: "{{ item.port }}"
+    proto: "{{ item.proto | default('tcp') }}"
+    from_ip: "{{ item.from_ip | default(omit) }}"
+    comment: "{{ item.comment | default(omit) }}"
+  loop: "{{ ufw_rules }}"
+
+- name: Configure ufw logging
+  community.general.ufw:
+    logging: "{{ ufw_logging }}"
+
+- name: Configure DOCKER-USER chain in /etc/ufw/after.rules
+  ansible.builtin.template:
+    src: after.rules.j2
+    dest: /etc/ufw/after.rules
+    owner: root
+    group: root
+    mode: "0640"
+  when: ufw_manage_docker_user_chain | bool
+  notify: Reload ufw
+
+- name: Enable ufw firewall (last, after SSH rules)
+  community.general.ufw:
+    state: enabled
+
+- name: Read ufw status verbose
+  ansible.builtin.command: ufw status verbose
+  register: ufw_status_result
+  changed_when: false
+
+- name: Display ufw status summary
+  ansible.builtin.debug:
+    var: ufw_status_result.stdout_lines
