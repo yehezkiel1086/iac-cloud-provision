@@ -50,33 +50,34 @@ services:
       timeout: 5s
       retries: 5
 
-  # Enabled in ISSUE-13:
-  # backend:
-  #   image: jobboard-backend:latest
-  #   container_name: jobboard-backend-1
-  #   restart: unless-stopped
-  #   env_file:
-  #     - .env
-  #   environment:
-  #     APP_ENV: production
-  #     HTTP_PORT: "8080"
-  #     DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
-  #     REDIS_ADDR: redis:6379
-  #     RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
-  #     UPLOAD_DIR: /app/uploads
-  #   ports:
-  #     - "{{ jobboard_data_ip }}:8080:8080"
-  #   volumes:
-  #     - backend_uploads:/app/uploads
-  #   networks:
-  #     - jobboard_internal
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_healthy
-  #     rabbitmq:
-  #       condition: service_healthy
+  backend:
+    image: jobboard-backend:{{ backend_image_tag }}
+    container_name: jobboard-backend-1
+    restart: unless-stopped
+    command: ["-migrate", "-consumer"]
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      HTTP_PORT: "8080"
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+      REDIS_ADDR: redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
+      UPLOAD_DIR: /data/uploads
+    ports:
+      - "{{ jobboard_data_ip }}:8080:8080"
+    volumes:
+      - backend_uploads:/data/uploads
+    networks:
+      - jobboard_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
 networks:
   jobboard_internal:
@@ -86,4 +87,4 @@ volumes:
   pg_data:
   redis_data:
   rabbitmq_data:
-  # backend_uploads:
+  backend_uploads:

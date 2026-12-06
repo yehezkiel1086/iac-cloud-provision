@@ -8,3 +8,5 @@ data_stack_db_name: "jobboard"
 data_stack_db_user: "jobboard"
 data_stack_backup_enabled: false
 data_stack_backup_dir: "/opt/jobboard/backups"
+backend_image_tag: "{{ lookup('pipe', 'git rev-parse --short HEAD') | default('latest', true) }}"
+backend_image_tarball: "{{ playbook_dir }}/../.artifacts/jobboard-backend.tar.gz"
